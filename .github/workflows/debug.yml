@@ -1,0 +1,47 @@
+name: Android checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: gradle --no-daemon assembleDebug lintDebug testDebugUnitTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twolingo-plus-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          mkdir -p build/checks
+          javac -encoding UTF-8 -d build/checks app/src/main/java/com/lingo/twostranger/{LanguageName,LocalReturn}.java tests/*.java
+          java -ea -cp build/checks com.lingo.twostranger.LanguageNameTest
+          java -ea -cp build/checks com.lingo.twostranger.LocalReturnTest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          CHROME="$(node -p "require('playwright').chromium.executablePath()")" node tests/ui.js

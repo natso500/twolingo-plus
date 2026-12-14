@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.lingo.twostranger'
+    compileSdk 35
+    defaultConfig { applicationId "com.lingo.twostranger.plus"; minSdk 26; targetSdk 35; versionCode 6; versionName "0.4.0" }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.nimbusds:nimbus-jose-jwt:9.47'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0'
+}
