@@ -1,29 +1,29 @@
 (() => {
   if(window.twoLingo) return;
-  const selector='form input[aria-label="Message"],form input[enterkeyhint="send"],form textarea[aria-label="Message"]';
+  const selector='form input[aria-label="Message"],form input[enterkeyhint="send"],form textarea[aria-label="Message"],form textarea[enterkeyhint="send"]';
   const bubble='ol[aria-label="Messages"] li button > span.whitespace-pre-wrap,li .group button > span.break-words.whitespace-pre-wrap,[data-testid="message-text"]';
   const states=new WeakMap(), controls=new WeakMap();
-  let field,row,button,undo,hint,pending,saved,revision=0,frame,root;
+  let field,row,button,undo,hint,pending,saved,revision=0,root;
   let options={out:'الإنجليزية',inc:'العربية',style:'طبيعي',profile:0,tap:true,ownButtons:false,glass:true,size:15};
   const theme=`
     :root{--tl-panel:rgba(255,255,255,.70);--tl-edge:#45668035;--tl-ink:#123048;--tl-sub:#4e6175;--tl-accent:#00645e;--tl-tint:#c6f4ecaa;--tl-self:linear-gradient(125deg,#c5f7eb,#bcdafd);--tl-sky:radial-gradient(ellipse at 4% 18%,#bdedec,transparent 54%),radial-gradient(ellipse at 95% 86%,#dcd5fe,transparent 55%),#edf3fb}
     :root.dark{--tl-panel:rgba(32,45,69,.65);--tl-edge:#c3ddff32;--tl-ink:#f4f8ff;--tl-sub:#b1c4de;--tl-accent:#8df6e1;--tl-tint:#62e9cf16;--tl-self:linear-gradient(120deg,#1f5d64cc,#244d74dd);--tl-sky:radial-gradient(ellipse at -10% 8%,#134755,transparent 56%),radial-gradient(ellipse at 102% 87%,#312758,transparent 56%),#0c1426}
     [data-tl-glass]{background:var(--tl-sky)!important;color:var(--tl-ink)!important}
-    [data-tl-glass] > .shrink-0.bg-surface,[data-tl-glass] [data-tl-footer]{background:var(--tl-panel)!important;border-color:var(--tl-edge)!important;backdrop-filter:blur(20px)}
+    [data-tl-glass] > .shrink-0.bg-surface,[data-tl-glass] [data-tl-footer]{background:var(--tl-panel)!important;border-color:var(--tl-edge)!important;backdrop-filter:none}
     [data-tl-glass] > .bg-surface.border-b{z-index:15}
     [data-tl-glass] .text-on-surface-variant,[data-tl-glass] .text-center .font-label{color:var(--tl-sub)!important}
     [data-tl-glass] .text-on-surface{color:var(--tl-ink)!important}
     [data-tl-glass] .text-center .font-body.text-on-surface{color:var(--tl-ink)!important}
-    [data-tl-glass] [data-tl-bubble], [data-tl-glass] [data-tl-footer] form :is(button,input):not([role=menuitem]){
+    [data-tl-glass] [data-tl-bubble], [data-tl-glass] [data-tl-footer] form :is(button,input,textarea):not([role=menuitem]){
       border:1px solid var(--tl-edge)!important;background:var(--tl-panel)!important;color:var(--tl-ink)!important;border-radius:15px!important;box-shadow:inset 0 1px 0 #ffffff15,0 4px 12px #0914280b
     }
     [data-tl-bubble]{min-width:0;overflow-wrap:anywhere}
     [data-tl-bubble] > span:not(.sr-only){font-size:var(--tl-size,15px)!important;line-height:1.5!important;overflow-wrap:anywhere}
-    [data-tl-glass] [data-tl-bubble]{border-radius:18px 18px 18px 5px!important;padding:9px 14px!important;backdrop-filter:blur(12px)}
+    [data-tl-glass] [data-tl-bubble]{border-radius:18px 18px 18px 5px!important;padding:9px 14px!important;backdrop-filter:none}
     [data-tl-glass] .items-end [data-tl-bubble],[data-tl-glass] .flex-row-reverse [data-tl-bubble]{background:var(--tl-self)!important;border-radius:18px 18px 5px 18px!important}
-    [data-tl-glass] [data-tl-footer] form input::placeholder{color:var(--tl-sub)}
+    [data-tl-glass] [data-tl-footer] form :is(input,textarea)::placeholder{color:var(--tl-sub)}
     [data-tl-glass] [data-tl-footer] form button[type=submit]:enabled,.tl-action.tl-draft{background:linear-gradient(115deg,#92f4dd,#80cfee)!important;color:#082933!important;border-color:#adfff3aa!important}
-    .tl-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;font:600 13px/1.4 system-ui,sans-serif;white-space:nowrap;direction:rtl;cursor:pointer;touch-action:manipulation;border-radius:22px;padding:0 11px;min-height:36px;color:var(--tl-accent);border:1px solid var(--tl-edge);background:var(--tl-tint);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 #ffffff17;transition:transform .15s}
+    .tl-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;font:600 13px/1.4 system-ui,sans-serif;white-space:nowrap;direction:rtl;cursor:pointer;touch-action:manipulation;border-radius:22px;padding:0 11px;min-height:36px;color:var(--tl-accent);border:1px solid var(--tl-edge);background:var(--tl-tint);backdrop-filter:none;box-shadow:inset 0 1px 0 #ffffff17;transition:transform .15s}
     .tl-action[hidden]{display:none!important}
     .tl-action:active{transform:scale(.96)}
     .tl-action:focus-visible{outline:2px solid var(--tl-accent)}
@@ -34,14 +34,16 @@
     .tl-tools .tl-tone{margin-inline-start:auto;font-weight:500;color:var(--tl-ink);background:var(--tl-panel);min-width:0;overflow:hidden;justify-content:start}
 
     .tl-tone svg{flex:none}
-    [data-tl-glass] [data-tl-footer] form input:focus{outline:2px solid var(--tl-accent)!important;outline-offset:0}
+    [data-tl-glass] [data-tl-footer] form :is(input,textarea):focus{outline:2px solid var(--tl-accent)!important;outline-offset:0}
     [data-tl-glass] ol[aria-label="Messages"] > li{max-width:96%!important}
     [data-tl-glass] [data-tl-bubble]:has([dir=auto]){text-align:start}
     [data-tl-bubble] span[dir=auto]{display:block;text-align:start}
     .tl-message{border-color:transparent;box-shadow:none}
     .tl-message[data-icon=back]{color:var(--tl-sub);background:transparent;border-color:var(--tl-edge)}
     [data-tl-glass] .group:has(> [data-tl-bubble]){column-gap:6px}
-    [data-tl-glass] [data-tl-bubble] {backdrop-filter:none}
+    [data-tl-footer] :is(input,textarea):focus{box-shadow:none!important;transition:none!important}
+    [data-tl-footer] .tl-tools{contain:layout paint}
+    [data-tl-footer] form textarea[enterkeyhint=send]{min-height:44px}
     [data-tl-glass] [data-tl-footer] form {padding-top:7px}
     [data-tl-glass] [data-tl-footer] form button[type=submit]:disabled{opacity:.56}
     [data-tl-glass] .tl-message{backdrop-filter:none}
@@ -142,24 +144,33 @@
       b=make(()=>toggle(el));controls.set(el,b);
       b.classList.add('tl-message');b.source=el;buttonLayout(b,'message');
     }
-    if(!b.isConnected)container.after(b);
+    if(!b.isConnected||b.parentElement!==container.parentElement)container.after(b);
     if(!el.hasAttribute('dir'))el.dir='auto';
     const s=states.get(el);
     if(s && el.textContent!==(s.shown?s.after:s.before))states.delete(el);
     paint(el);
   }
-  function sync(){
-    frame=0;
+  // Full traversal is reserved for initial setup and changes to button visibility.
+  const listSelector='ol[aria-label="Messages"],ol.swipes';
+  const rowSelector='li[data-message],ol[aria-label="Messages"] li,ol.swipes li';
+  let currentForm;
+  function invalidateDraft(){
+    revision++;
+    if(!saved)return;
+    saved=null;
+    visible(undo,false);visible(hint,true);
+    if(pending?.el!==field)label(button,replyTitle());
+  }
+  function syncComposer(){
     const input=document.querySelector(selector);
-    root=input?.closest('.visible-viewport')||document.querySelector('ol[aria-label="Messages"]')?.closest('.visible-viewport');
+    root=input?.closest('.visible-viewport')||document.querySelector(listSelector)?.closest('.visible-viewport');
     if(root)root.toggleAttribute('data-tl-glass',options.glass);
-    document.querySelectorAll('.tl-message').forEach(b=>{
-      if(!b.source?.isConnected||!b.source.matches(bubble)||!b.parentElement.contains(b.source))b.remove();
-    });
-    document.querySelectorAll(bubble).forEach(bind);
-    if(input!==field || (input&&!row?.isConnected)){
+    if(input!==field || (input&&(!row?.isConnected||input.form!==currentForm||row.parentElement!==input.form?.parentElement))){
+      field?.removeEventListener('input',invalidateDraft);
+      currentForm?.removeEventListener('submit',invalidateDraft,true);
+      currentForm=input?.form;
       row?.remove();field=input;revision++;saved=null;
-      if(!input)return;
+      if(!input||!currentForm)return;
       row=document.createElement('div');row.className='tl-tools';toolbar(row);
       button=make(()=>{if(!input.disabled && input.value.trim())start(input,true);else input.focus()});
       button.classList.add('tl-draft');buttonLayout(button,'draft');
@@ -169,9 +180,9 @@
       hint=make(()=>{if(!pending)prompt('TwoLingo',JSON.stringify({action:'style'}))});
       hint.classList.add('tl-tone');buttonLayout(hint,'tone');hint.title='أسلوب الرد';
       row.append(button,undo,hint);
-      input.addEventListener('input',()=>{if(input===field){revision++;saved=null;visible(undo,false);visible(hint,true);if(!pending)label(button,replyTitle())}});
+      input.addEventListener('input',invalidateDraft);
       input.form.parentElement.setAttribute('data-tl-footer','');
-      input.form.addEventListener('submit',()=>{if(input===field){revision++;saved=null;visible(undo,false);visible(hint,true);if(!pending)label(button,replyTitle())}},true);
+      currentForm.addEventListener('submit',invalidateDraft,true);
       input.form.before(row);
     }
     if(input){
@@ -192,7 +203,7 @@
     return state?.shown && state.after===el.textContent ? state.before : el.textContent;
   }
   function sampleForReply(){
-    const list=field?.closest('.visible-viewport')?.querySelector('ol[aria-label="Messages"]');
+    const list=field?.closest('.visible-viewport')?.querySelector(listSelector);
     if(!list)return null;
     const messages=list.querySelectorAll(bubble);
     let seen=0;
@@ -219,7 +230,7 @@
       const b=draft?button:controls.get(el);
       if(b&&pending.el!==el){
         label(b,'انتظر…','wait');
-        setTimeout(()=>{if(b.dataset.label==='انتظر…')sync()},800);
+        setTimeout(()=>{if(b.isConnected&&b.dataset.label==='انتظر…'){if(draft)syncComposer();else paint(el)}},800);
       }
       return;
     }
@@ -249,7 +260,9 @@
   function finish(id,result,language=""){
     if(!pending||pending.id!==id)return;
     const {el,draft,text,revision:rev,profile,source}=pending;
-    pending=null;sync();
+    pending=null;
+    if(draft)syncComposer();
+    else if(el.isConnected&&controls.has(el))paint(el);
     if(!el.isConnected)return;
     if(draft){
       if(field!==el||rev!==revision||el.value!==text||el.disabled)return;
@@ -270,11 +283,59 @@
     if(!controls.has(el))bind(el);
     e.preventDefault();e.stopPropagation();toggle(el);
   },true);
+  const dirtyRows=new Set();
+  let composerDirty=false;
+  function refreshRow(item){
+    if(!item.isConnected)return;
+    item.querySelectorAll('.tl-message').forEach(b=>{
+      if(!b.source?.isConnected||!b.source.matches(bubble)||!b.parentElement.contains(b.source))b.remove();
+    });
+    if(item.matches(bubble))bind(item);
+    else item.querySelectorAll(bubble).forEach(bind);
+  }
+  function flush(){
+    if(composerDirty){composerDirty=false;syncComposer()}
+    for(const item of dirtyRows)refreshRow(item);
+    dirtyRows.clear();
+  }
+  function observeChanges(records){
+    if(field&&(!field.isConnected||!row?.isConnected||field.form!==currentForm||
+        currentForm?.parentElement!==row.parentElement))composerDirty=true;
+    if(saved?.anchor&&!saved.anchor.isConnected)composerDirty=true;
+    for(const record of records){
+      const host=record.target.nodeType===1?record.target:record.target.parentElement;
+      // Controlled textarea text, counters, keyboard composition and our own
+      // button labels should never trigger a scan of chat history.
+      if(!host||host===field||host===row||host.closest('.tl-action,.tl-tools'))continue;
+      if(currentForm?.contains(host)&&field?.isConnected)continue;
+      const item=host.closest(rowSelector);
+      if(item){
+        if(record.type==='childList'&&!record.removedNodes.length&&record.addedNodes.length===1&&
+            record.addedNodes[0].classList?.contains('tl-message'))continue;
+        dirtyRows.add(item);
+        continue;
+      }
+      if(record.type!=='childList')continue;
+      if(host.matches(bubble))dirtyRows.add(host);
+      for(const node of record.addedNodes){
+        if(node.nodeType!==1||node.matches('.tl-tools,.tl-action'))continue;
+        if(node.matches(rowSelector)||node.matches(bubble)){dirtyRows.add(node);continue}
+        if(!field&&(node.matches(selector)||node.querySelector(selector)))composerDirty=true;
+        if(node.matches(listSelector))composerDirty=true;
+        // A whole list can arrive with a route change. Walk only its new subtree.
+        node.querySelectorAll(bubble).forEach(el=>dirtyRows.add(el.closest(rowSelector)||el));
+      }
+    }
+    if(composerDirty||dirtyRows.size)flush();
+  }
   window.twoLingo={finish,config(next){
+    const previous=options.ownButtons;
     Object.assign(options,next);
     document.documentElement.style.setProperty('--tl-size',options.size+'px');
-    sync();
+    if(previous!==options.ownButtons)document.querySelectorAll(bubble).forEach(bind);
+    syncComposer();
   }};
-  new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(sync)}).observe(document.body,{childList:true,subtree:true,characterData:true});
-  sync();
+  syncComposer();
+  document.querySelectorAll(bubble).forEach(bind);
+  new MutationObserver(observeChanges).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
